@@ -14,20 +14,20 @@ jobs:
     runs-on: [self-hosted, Linux, ARM64]
     steps:
       - name: Fix permissions
-        run: sudo chown -R ubuntu:ubuntu $HOME/jobforgex
+        run: sudo chown -R ubuntu:ubuntu $HOME/all_bots/jobforgex
 
       - name: Pull latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd $HOME/jobforgex
+          cd $HOME/all_bots/jobforgex
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/KunalScriptz/jobforgex.git"
           git fetch origin migration/self-hosted
           git reset --hard origin/migration/self-hosted
 
       - name: Write .env
         run: |
-          cd $HOME/jobforgex
+          cd $HOME/all_bots/jobforgex
           cat > .env <<'EOF'
           DB_HOST=${{ secrets.DB_HOST }}
           DB_PORT=${{ secrets.DB_PORT }}
@@ -81,7 +81,7 @@ jobs:
       # `alembic upgrade head` on start; by then this is a no-op.)
       - name: Migrate database
         run: |
-          cd $HOME/jobforgex
+          cd $HOME/all_bots/jobforgex
           if ! docker compose ps --status running --services | grep -qx postgres; then
             docker compose up -d --wait postgres
           fi
@@ -90,7 +90,7 @@ jobs:
 
       - name: Deploy services
         run: |
-          cd $HOME/jobforgex
+          cd $HOME/all_bots/jobforgex
           docker compose down --remove-orphans
           docker compose up -d --build
           docker image prune -f
